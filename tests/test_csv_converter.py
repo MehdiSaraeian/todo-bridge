@@ -16,6 +16,16 @@ from src.todo_converter.csv_converter import CSVConverter
 class TestCSVConverter:
     """Test cases for CSV converter functionality."""
 
+    def test_utf8_bom_before_title(self, tmp_path: Path) -> None:
+        """A spreadsheet's UTF-8 signature is not part of the title header."""
+        source = tmp_path / "tasks.csv"
+        source.write_text("title,notes\nReview,Ready\n", encoding="utf-8-sig")
+
+        converter = CSVConverter(source)
+        converter.parse()
+
+        assert [task.title for task in converter.tasks] == ["Review"]
+
     def test_basic_csv_conversion(self) -> None:
         """Test basic CSV conversion with minimal required fields."""
         csv_data = [

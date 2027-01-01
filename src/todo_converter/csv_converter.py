@@ -36,7 +36,7 @@ class CSVConverter(BaseConverter):
         if not self.input_file.exists():
             raise FileNotFoundError(f"CSV file not found: {self.input_file}")
 
-        with open(self.input_file, encoding="utf-8") as csvfile:
+        with open(self.input_file, encoding="utf-8-sig") as csvfile:
             # Try to detect delimiter
             sample = csvfile.read(1024)
             csvfile.seek(0)
