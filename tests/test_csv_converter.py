@@ -104,6 +104,28 @@ class TestCSVConverter:
         finally:
             csv_file.unlink()
 
+    def test_mixed_task_timestamps(self, tmp_path: Path) -> None:
+        """Accept both date-only and timed values for each task timestamp."""
+        from datetime import datetime
+
+        source = tmp_path / "timestamps.csv"
+        source.write_text(
+            "title,created,modified,isDone,doneOn\n"
+            "Review,2025-06-01 09:30:00,2025-06-02 10:15:12,true,2025-06-03\n"
+            "Send,2025-06-01,2025-06-02,true,2025-06-03 12:00:00\n",
+            encoding="utf-8",
+        )
+        converter = CSVConverter(source)
+        converter.parse()
+
+        review, send = converter.tasks
+        assert review.created == int(datetime(2025, 6, 1, 9, 30).timestamp() * 1000)
+        assert review.modified == int(
+            datetime(2025, 6, 2, 10, 15, 12).timestamp() * 1000
+        )
+        assert review.doneOn == int(datetime(2025, 6, 3).timestamp() * 1000)
+        assert send.doneOn == int(datetime(2025, 6, 3, 12).timestamp() * 1000)
+
     def test_csv_with_dates(self) -> None:
         """Test CSV parsing with various date formats."""
         csv_data = [

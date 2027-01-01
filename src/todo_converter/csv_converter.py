@@ -101,7 +101,7 @@ class CSVConverter(BaseConverter):
                 from datetime import datetime
 
                 task.created = int(
-                    datetime.strptime(parsed_date, "%Y-%m-%d").timestamp() * 1000
+                    datetime.fromisoformat(parsed_date).timestamp() * 1000
                 )
 
         modified_str = row.get("modified", "").strip()
@@ -111,7 +111,7 @@ class CSVConverter(BaseConverter):
                 from datetime import datetime
 
                 task.modified = int(
-                    datetime.strptime(parsed_date, "%Y-%m-%d").timestamp() * 1000
+                    datetime.fromisoformat(parsed_date).timestamp() * 1000
                 )
 
         # Ensure doneOn uses the (possibly) parsed created timestamp
@@ -123,8 +123,7 @@ class CSVConverter(BaseConverter):
                 from datetime import datetime
 
                 task.doneOn = int(
-                    datetime.strptime(parsed_date, "%Y-%m-%d %H:%M:%S").timestamp()
-                    * 1000
+                    datetime.fromisoformat(parsed_date).timestamp() * 1000
                 )
 
         if task.isDone and not task.doneOn:
